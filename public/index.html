@@ -1,73 +1,261 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Uma mesa de UNO para reunir os amigos. Crie uma sala, compartilhe o código e jogue pelo celular ou computador.">
-  <title>Última Carta — UNO entre amigos</title>
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.mjs"></script>
-</head>
-<body>
-  <a class="skip" href="#main">Ir para o jogo</a>
-  <header class="header">
-    <a class="brand" href="/" aria-label="Última Carta, início"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="16" height="23" rx="3" fill="#888" transform="rotate(-14 12 17)"/><rect x="13" y="3" width="16" height="23" rx="3" fill="#fff"/><path d="m20 7-3 9h4l-2 7 7-11h-5l3-5z" fill="#111"/></svg><span>Última Carta</span></a>
-    <nav aria-label="Utilidades"><button class="text-btn" id="rules-open">Como jogar</button><button class="text-btn" id="sound" aria-pressed="false">Som desligado</button></nav>
-  </header>
-  <main id="main" tabindex="-1">
-    <div id="notice" role="status" aria-live="polite"></div>
-    <section id="home" class="home">
-      <div class="intro">
-        <h1>UNO entre amigos</h1>
-        <p class="lead">A próxima carta pode mudar tudo.</p>
-        <p>Reúna de 2 a 6 pessoas. Cada um no seu dispositivo, todos na mesma mesa.</p>
-        <div class="fan" aria-hidden="true">
-          <div class="card red"><span>+2</span><b>+2</b><small>+2</small></div>
-          <div class="card blue"><span>⇄</span><b>⇄</b><small>⇄</small></div>
-          <div class="card yellow"><span>7</span><b>7</b><small>7</small></div>
-          <div class="card green"><span>⊘</span><b>⊘</b><small>⊘</small></div>
-        </div>
-        <div class="intro-foot"><span>7 cartas para começar.</span><span>Nenhuma para vencer.</span></div>
-      </div>
-      <div class="entry panel">
-        <h2>Sua próxima partida</h2>
-        <p class="muted">Só precisa de um nome e bons adversários.</p>
-        <label for="name">Como você quer ser chamado?</label>
-        <input id="name" name="name" placeholder="Seu nome" minlength="2" maxlength="20" autocomplete="nickname" required>
-        <button class="primary full" id="create">Criar uma sala</button>
-        <div class="or">Já recebeu um convite?</div>
-        <form id="join-form"><label for="code">Código da sala</label><div class="join-row"><input id="code" name="code" placeholder="ABC234" maxlength="6" minlength="6" pattern="[A-Za-z2-9]{6}" autocomplete="off" autocapitalize="characters" required><button type="submit" class="secondary">Entrar</button></div></form>
-        <button class="text-btn demo-btn" id="demo">Experimentar contra o computador</button>
-        <p id="mode" class="small muted"></p>
-      </div>
-    </section>
-    <section id="room" hidden>
-      <div class="room-header"><div><h1 id="room-title">Sua sala</h1><p id="room-subtitle" class="muted"></p></div><div class="room-actions"><button id="share" class="secondary">Copiar convite</button><button id="leave" class="text-btn">Sair</button></div></div>
-      <div class="game-layout">
-        <div class="game-main">
-          <section class="table panel" aria-label="Mesa de jogo">
-            <div id="opponents" class="opponents"></div>
-            <div id="lobby" class="lobby"><h2>Quem vai jogar?</h2><p>Compartilhe o código e espere seus amigos entrarem.</p><p id="lobby-code" class="lobby-code"></p><p id="lobby-hint" class="muted"></p><button id="start" class="primary">Distribuir as cartas</button></div>
-            <div id="playing" hidden>
-              <div class="turn-line"><h2 id="turn-label"></h2><span id="direction" class="muted"></span></div>
-              <div class="piles"><div class="pile"><button id="draw-pile" class="card back" aria-label="Comprar uma carta"><span>Última</span><b>UC</b><small>Carta</small></button><span class="small muted" id="deck-count"></span></div><div class="pile"><div id="discard"></div><span id="current-color" class="color-label"></span></div></div>
-              <p id="table-hint" class="table-hint"></p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Uma mesa de UNO para reunir os amigos. Crie uma sala, compartilhe o código e jogue pelo celular ou computador."
+    />
+    <title>Última Carta — UNO entre amigos</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Ir para o jogo</a>
+    <header class="header">
+      <a class="brand" href="/" aria-label="Última Carta, início"
+        ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect
+            x="4"
+            y="6"
+            width="16"
+            height="23"
+            rx="3"
+            fill="#888"
+            transform="rotate(-14 12 17)"
+          />
+          <rect x="13" y="3" width="16" height="23" rx="3" fill="#fff" />
+          <path d="m20 7-3 9h4l-2 7 7-11h-5l3-5z" fill="#111" /></svg
+        ><span>Última Carta</span></a
+      >
+      <nav aria-label="Utilidades">
+        <button class="text-btn" id="rules-open">Como jogar</button
+        ><button class="text-btn" id="sound" aria-pressed="false">
+          Som desligado
+        </button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="notice" role="status" aria-live="polite"></div>
+      <section id="home" class="home">
+        <div class="intro">
+          <h1>UNO entre amigos</h1>
+          <p class="lead">A próxima carta pode mudar tudo.</p>
+          <p>
+            Reúna de 2 a 6 pessoas. Cada um no seu dispositivo, todos na mesma
+            mesa.
+          </p>
+          <div class="fan" aria-hidden="true">
+            <div class="card red">
+              <span>+2</span><b>+2</b><small>+2</small>
             </div>
-            <div id="result" class="result" hidden><h2 id="winner"></h2><p>Uma mão vazia. Uma boa história.</p><button id="restart" class="primary">Jogar outra rodada</button></div>
-          </section>
-          <section id="hand-section" class="hand-section" hidden><div class="hand-heading"><h2 id="hand-title">Suas cartas</h2><div class="hand-actions"><button id="pass" class="secondary" hidden>Passar a vez</button><button id="uno" class="primary">UNO!</button></div></div><div id="hand" class="hand" aria-label="Sua mão de cartas"></div><p class="small muted">Cartas disponíveis ficam destacadas. Use Tab e Enter para jogar.</p><label class="uno-option"><input type="checkbox" id="say-uno"> Avisar UNO junto com a próxima carta</label></section>
+            <div class="card blue"><span>⇄</span><b>⇄</b><small>⇄</small></div>
+            <div class="card yellow">
+              <span>7</span><b>7</b><small>7</small>
+            </div>
+            <div class="card green"><span>⊘</span><b>⊘</b><small>⊘</small></div>
+          </div>
+          <div class="intro-foot">
+            <span>7 cartas para começar.</span><span>Nenhuma para vencer.</span>
+          </div>
         </div>
-        <aside class="rail"><section class="panel score"><h2>Na mesa</h2><ol id="players"></ol><p class="small muted">Vitórias e pontos nesta sala.</p></section><section class="panel history"><h2>Últimas jogadas</h2><ol id="history"></ol><button id="catch" class="secondary full" hidden>Pegar sem UNO (+2)</button></section></aside>
+        <div class="entry panel">
+          <h2>Sua próxima partida</h2>
+          <p class="muted">Só precisa de um nome e bons adversários.</p>
+          <label for="name">Como você quer ser chamado?</label>
+          <input
+            id="name"
+            name="name"
+            placeholder="Seu nome"
+            minlength="2"
+            maxlength="20"
+            autocomplete="nickname"
+            required
+          />
+          <button class="primary full" id="create">Criar uma sala</button>
+          <div class="or">Já recebeu um convite?</div>
+          <form id="join-form">
+            <label for="code">Código da sala</label>
+            <div class="join-row">
+              <input
+                id="code"
+                name="code"
+                placeholder="ABC234"
+                maxlength="6"
+                minlength="6"
+                pattern="[A-Za-z2-9]{6}"
+                autocomplete="off"
+                autocapitalize="characters"
+                required
+              /><button type="submit" class="secondary">Entrar</button>
+            </div>
+          </form>
+          <button class="text-btn demo-btn" id="demo">
+            Experimentar contra o computador
+          </button>
+          <p id="mode" class="small muted"></p>
+        </div>
+      </section>
+      <section id="room" hidden>
+        <div class="room-header">
+          <div>
+            <h1 id="room-title">Sua sala</h1>
+            <p id="room-subtitle" class="muted"></p>
+          </div>
+          <div class="room-actions">
+            <button id="share" class="secondary">Copiar convite</button
+            ><button id="leave" class="text-btn">Sair</button>
+          </div>
+        </div>
+        <div class="game-layout">
+          <div class="game-main">
+            <section class="table panel" aria-label="Mesa de jogo">
+              <div id="opponents" class="opponents"></div>
+              <div id="lobby" class="lobby">
+                <h2>Quem vai jogar?</h2>
+                <p>Compartilhe o código e espere seus amigos entrarem.</p>
+                <p id="lobby-code" class="lobby-code"></p>
+                <p id="lobby-hint" class="muted"></p>
+                <button id="start" class="primary">Distribuir as cartas</button>
+              </div>
+              <div id="playing" hidden>
+                <div class="turn-line">
+                  <h2 id="turn-label"></h2>
+                  <span id="direction" class="muted"></span>
+                </div>
+                <div class="piles">
+                  <div class="pile">
+                    <button
+                      id="draw-pile"
+                      class="card back"
+                      aria-label="Comprar uma carta"
+                    >
+                      <span>Última</span><b>UC</b><small>Carta</small></button
+                    ><span class="small muted" id="deck-count"></span>
+                  </div>
+                  <div class="pile">
+                    <div id="discard"></div>
+                    <span id="current-color" class="color-label"></span>
+                  </div>
+                </div>
+                <p id="table-hint" class="table-hint"></p>
+              </div>
+              <div id="result" class="result" hidden>
+                <h2 id="winner"></h2>
+                <p>Uma mão vazia. Uma boa história.</p>
+                <button id="restart" class="primary">Jogar outra rodada</button>
+              </div>
+            </section>
+            <section id="hand-section" class="hand-section" hidden>
+              <div class="hand-heading">
+                <h2 id="hand-title">Suas cartas</h2>
+                <div class="hand-actions">
+                  <button id="pass" class="secondary" hidden>
+                    Passar a vez</button
+                  ><button id="uno" class="primary">UNO!</button>
+                </div>
+              </div>
+              <div id="hand" class="hand" aria-label="Sua mão de cartas"></div>
+              <p class="small muted">
+                Cartas disponíveis ficam destacadas. Use Tab e Enter para jogar.
+              </p>
+              <label class="uno-option"
+                ><input type="checkbox" id="say-uno" /> Avisar UNO junto com a
+                próxima carta</label
+              >
+            </section>
+          </div>
+          <aside class="rail">
+            <section class="panel score">
+              <h2>Na mesa</h2>
+              <ol id="players"></ol>
+              <p class="small muted">Vitórias e pontos nesta sala.</p>
+            </section>
+            <section class="panel history">
+              <h2>Últimas jogadas</h2>
+              <ol id="history"></ol>
+              <button id="catch" class="secondary full" hidden>
+                Pegar sem UNO (+2)
+              </button>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Projeto final N1 · Sistemas Web I · 2026.2</span
+      ><span>Adaptação acadêmica independente de UNO.</span>
+    </footer>
+    <dialog id="rules">
+      <div class="dialog-head">
+        <h2>Como jogar</h2>
+        <button class="secondary" id="rules-close">Fechar</button>
       </div>
-    </section>
-  </main>
-  <footer><span>Projeto final N1 · Sistemas Web I · 2026.2</span><span>Adaptação acadêmica independente de UNO.</span></footer>
-  <dialog id="rules"><div class="dialog-head"><h2>Como jogar</h2><button class="secondary" id="rules-close">Fechar</button></div><p>Seja a primeira pessoa a ficar sem cartas. Cada participante começa com 7.</p><ul><li>Jogue uma carta da mesma cor, número ou símbolo da carta da mesa.</li><li><strong>Sem carta para jogar?</strong> Compre uma. Se ela combinar, você pode jogá-la ou passar. Não pode jogar outra carta da mão depois de comprar.</li><li><strong>Bloqueio ⊘:</strong> pula a próxima pessoa. <strong>Inversão ⇄:</strong> muda o sentido; com duas pessoas, funciona como bloqueio.</li><li><strong>+2 e +4:</strong> a próxima pessoa compra e perde a vez. Não é permitido acumular penalidades.</li><li><strong>Coringa:</strong> escolha a próxima cor. <strong>+4:</strong> só fica disponível quando você não tem cartas da cor atual. A validação é automática, sem desafio.</li><li><strong>UNO:</strong> marque a opção antes de jogar sua penúltima carta ou aperte UNO logo depois. Outra pessoa pode pegar você antes da próxima jogada e fazê-lo comprar 2.</li></ul><h3>Regras desta mesa</h3><p>A abertura é sempre uma carta numérica. Vence quem zerar a mão, sem meta de 500 pontos. As cartas restantes valem seu número, 20 para ações e 50 para coringas. O vencedor soma esses pontos no placar da sala. Não há troca de mãos ou cartas personalizadas.</p><p>Seu acesso fica salvo neste navegador. Recarregar a página retorna à sala. As salas online expiram após 24 horas sem jogadas. O modo de treino funciona só neste dispositivo e não salva o placar.</p></dialog>
-  <dialog id="colors"><h2>Qual é a próxima cor?</h2><p>Escolha a cor do seu coringa.</p><div class="color-options"><button class="red" data-color="red">Vermelho</button><button class="yellow" data-color="yellow">Amarelo</button><button class="green" data-color="green">Verde</button><button class="blue" data-color="blue">Azul</button></div><button class="text-btn" id="cancel-color">Cancelar</button></dialog>
-</body>
+      <p>
+        Seja a primeira pessoa a ficar sem cartas. Cada participante começa com
+        7.
+      </p>
+      <ul>
+        <li>
+          Jogue uma carta da mesma cor, número ou símbolo da carta da mesa.
+        </li>
+        <li>
+          <strong>Sem carta para jogar?</strong> Compre uma. Se ela combinar,
+          você pode jogá-la ou passar. Não pode jogar outra carta da mão depois
+          de comprar.
+        </li>
+        <li>
+          <strong>Bloqueio ⊘:</strong> pula a próxima pessoa.
+          <strong>Inversão ⇄:</strong> muda o sentido; com duas pessoas,
+          funciona como bloqueio.
+        </li>
+        <li>
+          <strong>+2 e +4:</strong> a próxima pessoa compra e perde a vez. Não é
+          permitido acumular penalidades.
+        </li>
+        <li>
+          <strong>Coringa:</strong> escolha a próxima cor.
+          <strong>+4:</strong> só fica disponível quando você não tem cartas da
+          cor atual. A validação é automática, sem desafio.
+        </li>
+        <li>
+          <strong>UNO:</strong> marque a opção antes de jogar sua penúltima
+          carta ou aperte UNO logo depois. Outra pessoa pode pegar você antes da
+          próxima jogada e fazê-lo comprar 2.
+        </li>
+      </ul>
+      <h3>Regras desta mesa</h3>
+      <p>
+        A abertura é sempre uma carta numérica. Vence quem zerar a mão, sem meta
+        de 500 pontos. As cartas restantes valem seu número, 20 para ações e 50
+        para coringas. O vencedor soma esses pontos no placar da sala. Não há
+        troca de mãos ou cartas personalizadas.
+      </p>
+      <p>
+        Seu acesso fica salvo neste navegador. Recarregar a página retorna à
+        sala. As salas online expiram após 24 horas sem jogadas. O modo de
+        treino funciona só neste dispositivo e não salva o placar.
+      </p>
+    </dialog>
+    <dialog id="colors">
+      <h2>Qual é a próxima cor?</h2>
+      <p>Escolha a cor do seu coringa.</p>
+      <div class="color-options">
+        <button class="red" data-color="red">Vermelho</button
+        ><button class="yellow" data-color="yellow">Amarelo</button
+        ><button class="green" data-color="green">Verde</button
+        ><button class="blue" data-color="blue">Azul</button>
+      </div>
+      <button class="text-btn" id="cancel-color">Cancelar</button>
+    </dialog>
+  </body>
 </html>
