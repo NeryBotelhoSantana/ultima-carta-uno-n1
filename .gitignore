@@ -6,3 +6,8 @@ dist/
 .taste-skill/
 .impeccable/
 output/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/**/build/
+android/**/*.iml

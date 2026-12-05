@@ -1,5 +1,7 @@
 # Última Carta — UNO entre amigos
 
+A versão Android da N2 está em [android/](android/). Veja o [guia da N2](docs/N2-ANDROID.md) para instalar o APK, compilar o código e demonstrar o jogo.
+
 Projeto final N1 de **Projetos de Sistemas Web I — 2026.2**. Jogo de cartas para 2 a 6 pessoas em dispositivos diferentes, com salas por código e modo de treino contra dois adversários virtuais.
 
 ## Jogar
